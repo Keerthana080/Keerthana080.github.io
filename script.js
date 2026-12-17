@@ -1,338 +1,215 @@
 /* ============================================================
    PORTFOLIO — script.js
-   Handles: navbar, theme toggle, typing effect, scroll reveal,
-            skill bars, counter animation, contact form, back-to-top
+   ✏️ Everything you need to edit is in the two blocks below:
+      1) CONFIG   — email, LinkedIn, Formspree ID
+      2) PROJECTS — your project cards
    ============================================================ */
 
-/* ── 1. DOM READY ── */
+/* 1) CONFIG — leave a value as '' to hide it */
+const CONFIG = {
+  email: '',                 // e.g. 'you@gmail.com'  → shows the email in Contact
+  linkedin: '',              // e.g. 'https://linkedin.com/in/your-id'
+  formspree: '',             // e.g. 'https://formspree.io/f/xabcdefg'
+};
+
+/* 2) PROJECTS — add, remove or edit cards here.
+   image: pick a cover from assets/projects/ (ai-app, flutter-app, ml-model, deep-learning)
+          or put your own screenshot there and use its file name.
+   live:  leave '' if there is no live demo.                                          */
+const PROJECTS = [
+  {
+    title: 'AI-Integrated App',
+    desc: 'Replace with a short description of what this app does and who it is for.',
+    tags: ['AI', 'API'],
+    image: 'assets/projects/ai-app.svg',
+    github: 'https://github.com/Keerthana080',
+    live: '',
+  },
+  {
+    title: 'Flutter Mobile App',
+    desc: 'Replace with a short description of what this app does and who it is for.',
+    tags: ['Flutter', 'Dart'],
+    image: 'assets/projects/flutter-app.svg',
+    github: 'https://github.com/Keerthana080',
+    live: '',
+  },
+  {
+    title: 'Machine Learning Project',
+    desc: 'Replace with a short description of the problem, the data and the model.',
+    tags: ['Python', 'Machine Learning'],
+    image: 'assets/projects/ml-model.svg',
+    github: 'https://github.com/Keerthana080',
+    live: '',
+  },
+  {
+    title: 'Deep Learning Project',
+    desc: 'Replace with a short description of the network and what it predicts.',
+    tags: ['Python', 'Deep Learning'],
+    image: 'assets/projects/deep-learning.svg',
+    github: 'https://github.com/Keerthana080',
+    live: '',
+  },
+];
+
+/* ───────────────────────── code below needs no editing ───────────────────────── */
+
 document.addEventListener('DOMContentLoaded', () => {
+  renderProjects();      // must run before scroll-reveal so cards get animated
+  applyConfig();
   initNavbar();
   initThemeToggle();
   initTypingEffect();
   initScrollReveal();
   initScrollSpy();
-  initSkillBars();
-  initCounters();
   initContactForm();
   initBackToTop();
   initHamburger();
 });
 
-/* ────────────────────────────────────────
-   NAVBAR — sticky + scrolled class
-──────────────────────────────────────── */
-function initNavbar() {
-  const navbar = document.getElementById('navbar');
-  if (!navbar) return;
-
-  const onScroll = () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 20);
-  };
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll(); // run on load
+/* Build project cards from PROJECTS */
+function renderProjects() {
+  const grid = document.getElementById('projectsGrid');
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  grid.innerHTML = PROJECTS.map(p => `
+    <article class="project-card reveal">
+      <div class="project-img"><img src="${esc(p.image)}" alt="${esc(p.title)} cover" loading="lazy" /></div>
+      <div class="project-body">
+        <h3 class="project-title">${esc(p.title)}</h3>
+        <p class="project-desc">${esc(p.desc)}</p>
+        <div class="project-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        <div class="project-links">
+          ${p.github ? `<a href="${esc(p.github)}" target="_blank" rel="noopener" class="proj-link"><i class="fa-brands fa-github"></i> Code</a>` : ''}
+          ${p.live ? `<a href="${esc(p.live)}" target="_blank" rel="noopener" class="proj-link primary"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo</a>` : ''}
+        </div>
+      </div>
+    </article>`).join('');
 }
 
-/* ────────────────────────────────────────
-   HAMBURGER MENU (mobile)
-──────────────────────────────────────── */
-function initHamburger() {
-  const hamburger = document.getElementById('hamburger');
-  const navLinks  = document.getElementById('navLinks');
-  if (!hamburger || !navLinks) return;
-
-  hamburger.addEventListener('click', () => {
-    const isOpen = navLinks.classList.toggle('open');
-    hamburger.classList.toggle('open', isOpen);
-    hamburger.setAttribute('aria-expanded', isOpen);
-  });
-
-  // Close menu when a link is clicked
-  navLinks.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-      navLinks.classList.remove('open');
-      hamburger.classList.remove('open');
-    });
-  });
-}
-
-/* ────────────────────────────────────────
-   DARK / LIGHT THEME TOGGLE
-──────────────────────────────────────── */
-function initThemeToggle() {
-  const toggle    = document.getElementById('themeToggle');
-  const icon      = document.getElementById('themeIcon');
-  const htmlEl    = document.documentElement;
-  if (!toggle) return;
-
-  // Persist preference
-  const saved = localStorage.getItem('portfolio-theme') || 'dark';
-  applyTheme(saved);
-
-  toggle.addEventListener('click', () => {
-    const current = htmlEl.getAttribute('data-theme');
-    applyTheme(current === 'dark' ? 'light' : 'dark');
-  });
-
-  function applyTheme(theme) {
-    htmlEl.setAttribute('data-theme', theme);
-    localStorage.setItem('portfolio-theme', theme);
-    if (icon) {
-      icon.className = theme === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
-    }
+/* Show email / LinkedIn only when provided */
+function applyConfig() {
+  if (CONFIG.email) {
+    document.getElementById('emailItem').hidden = false;
+    const a = document.getElementById('emailLink');
+    a.href = 'mailto:' + CONFIG.email;
+    a.textContent = CONFIG.email;
+  }
+  if (CONFIG.linkedin) {
+    const l = document.getElementById('linkedinLink');
+    l.href = CONFIG.linkedin;
+    l.hidden = false;
   }
 }
 
-/* ────────────────────────────────────────
-   TYPING EFFECT — Hero tagline
-   ✏️ Edit the `roles` array to update what gets typed
-──────────────────────────────────────── */
+function initNavbar() {
+  const nav = document.getElementById('navbar');
+  const on = () => nav.classList.toggle('scrolled', window.scrollY > 20);
+  window.addEventListener('scroll', on, { passive: true });
+  on();
+}
+
+function initHamburger() {
+  const burger = document.getElementById('hamburger');
+  const links = document.getElementById('navLinks');
+  burger.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    burger.classList.toggle('open', open);
+  });
+  links.querySelectorAll('.nav-link').forEach(l =>
+    l.addEventListener('click', () => { links.classList.remove('open'); burger.classList.remove('open'); }));
+}
+
+/* Light by default; choice remembered */
+function initThemeToggle() {
+  const toggle = document.getElementById('themeToggle');
+  const icon = document.getElementById('themeIcon');
+  const root = document.documentElement;
+  const get = () => { try { return localStorage.getItem('portfolio-theme-v2'); } catch (e) { return null; } };
+  const set = (t) => { try { localStorage.setItem('portfolio-theme-v2', t); } catch (e) {} };
+  const apply = (t) => {
+    root.setAttribute('data-theme', t);
+    set(t);
+    icon.className = t === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  };
+  apply(get() || 'light');
+  toggle.addEventListener('click', () => apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+}
+
+/* Typing effect — ✏️ edit the roles */
 function initTypingEffect() {
   const el = document.getElementById('typedText');
-  if (!el) return;
-
-  // ✏️ Add/remove roles here
-  const roles = [
-    'AI Integrated Apps.',
-    'UI/UX Designs.',
-    'Elegant Solutions.',
-    'Open-Source Tools.',
-    'Fast APIs.',
-  ];
-
-  let roleIndex  = 0;
-  let charIndex  = 0;
-  let isDeleting = false;
-  let isPaused   = false;
-
-  const TYPING_SPEED  = 80;
-  const DELETING_SPEED = 45;
-  const PAUSE_END     = 1800;  // ms to wait at end of word
-  const PAUSE_START   = 300;   // ms before starting to delete
-
-  function tick() {
-    const current = roles[roleIndex];
-
-    if (!isDeleting) {
-      // Type forward
-      charIndex++;
-      el.textContent = current.slice(0, charIndex);
-
-      if (charIndex === current.length) {
-        // Finished typing — pause then delete
-        if (!isPaused) {
-          isPaused = true;
-          setTimeout(() => { isPaused = false; isDeleting = true; tick(); }, PAUSE_END);
-          return;
-        }
-      }
-    } else {
-      // Delete backward
-      charIndex--;
-      el.textContent = current.slice(0, charIndex);
-
-      if (charIndex === 0) {
-        isDeleting = false;
-        roleIndex  = (roleIndex + 1) % roles.length;
-        setTimeout(tick, PAUSE_START);
-        return;
-      }
-    }
-
-    setTimeout(tick, isDeleting ? DELETING_SPEED : TYPING_SPEED);
-  }
-
-  setTimeout(tick, 800); // initial delay
+  const roles = ['AI-integrated apps.', 'Flutter apps.', 'ML & deep learning models.', 'graphics & visuals.', 'stories on Substack.'];
+  let r = 0, c = 0, del = false;
+  (function tick() {
+    const w = roles[r];
+    c += del ? -1 : 1;
+    el.textContent = w.slice(0, c);
+    let d = del ? 40 : 80;
+    if (!del && c === w.length) { del = true; d = 1700; }
+    else if (del && c === 0) { del = false; r = (r + 1) % roles.length; d = 350; }
+    setTimeout(tick, d);
+  })();
 }
 
-/* ────────────────────────────────────────
-   SCROLL REVEAL — animate elements on scroll
-──────────────────────────────────────── */
 function initScrollReveal() {
-  const elements = document.querySelectorAll('.reveal');
-  if (!elements.length) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        // Unobserve after reveal (one-time animation)
-        observer.unobserve(entry.target);
-      }
-    });
-  }, {
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
-  });
-
-  elements.forEach(el => observer.observe(el));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 }
 
-/* ────────────────────────────────────────
-   SCROLL SPY — highlight active nav link
-──────────────────────────────────────── */
 function initScrollSpy() {
-  const sections  = document.querySelectorAll('section[id]');
-  const navLinks  = document.querySelectorAll('.nav-link');
-  if (!sections.length || !navLinks.length) return;
-
-  const onScroll = () => {
-    let current = '';
-    const scrollY = window.scrollY + 100;
-
-    sections.forEach(section => {
-      const top    = section.offsetTop;
-      const height = section.offsetHeight;
-      if (scrollY >= top && scrollY < top + height) {
-        current = section.getAttribute('id');
-      }
-    });
-
-    navLinks.forEach(link => {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === `#${current}`) {
-        link.classList.add('active');
-      }
-    });
-  };
-
-  window.addEventListener('scroll', onScroll, { passive: true });
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.nav-link');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY + 120;
+    let cur = '';
+    sections.forEach(s => { if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) cur = s.id; });
+    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur));
+  }, { passive: true });
 }
 
-/* ────────────────────────────────────────
-   SKILL BARS — animate progress on scroll
-──────────────────────────────────────── */
-function initSkillBars() {
-  const bars = document.querySelectorAll('.bar-fill');
-  if (!bars.length) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const bar   = entry.target;
-        const width = bar.getAttribute('data-width') || '0';
-        // Small timeout for visual impact
-        setTimeout(() => {
-          bar.style.width = `${width}%`;
-        }, 150);
-        observer.unobserve(bar);
-      }
-    });
-  }, { threshold: 0.3 });
-
-  bars.forEach(bar => observer.observe(bar));
-}
-
-/* ────────────────────────────────────────
-   COUNTER ANIMATION — hero stats
-──────────────────────────────────────── */
-function initCounters() {
-  const counters = document.querySelectorAll('.stat-num[data-target]');
-  if (!counters.length) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-
-      const el     = entry.target;
-      const target = parseInt(el.getAttribute('data-target'), 10);
-      const duration = 1400;
-      const stepTime = 16;
-      const steps  = duration / stepTime;
-      let current  = 0;
-
-      const timer = setInterval(() => {
-        current += target / steps;
-        if (current >= target) {
-          el.textContent = target;
-          clearInterval(timer);
-        } else {
-          el.textContent = Math.floor(current);
-        }
-      }, stepTime);
-
-      observer.unobserve(el);
-    });
-  }, { threshold: 0.5 });
-
-  counters.forEach(counter => observer.observe(counter));
-}
-
-/* ────────────────────────────────────────
-   CONTACT FORM
-   ✏️ To make it functional:
-      Option A — Formspree: change action attr to your Formspree URL
-      Option B — EmailJS: follow emailjs.com docs and update below
-──────────────────────────────────────── */
+/* Contact form: Formspree if configured, else opens the visitor's email app */
 function initContactForm() {
-  const form   = document.getElementById('contactForm');
+  const form = document.getElementById('contactForm');
   const status = document.getElementById('formStatus');
-  if (!form) return;
+  const say = (msg, color) => { status.textContent = msg; status.style.color = color; setTimeout(() => status.textContent = '', 7000); };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
 
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const original  = submitBtn.innerHTML;
-
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending…';
-
-    try {
-      // ✏️ Replace the URL below with YOUR Formspree URL
-      const res = await fetch('https://formspree.io/f/maqlblwk', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(Object.fromEntries(new FormData(form)))
-      });
-
-      if (res.ok) {
-        // ✅ Success
-        status.textContent = '✓ Message sent! I\'ll get back to you within 24 hours.';
-        status.style.color = 'var(--green)';
-        form.reset();
+    if (!CONFIG.formspree) {
+      if (CONFIG.email) {
+        const body = `${data.message}\n\n— ${data.name} (${data.email})`;
+        window.location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(data.subject || 'Hello from your portfolio')}&body=${encodeURIComponent(body)}`;
       } else {
-        // ❌ Formspree returned an error
-        status.textContent = '✗ Something went wrong. Please email me directly.';
-        status.style.color = 'var(--red)';
+        say('Contact form is not connected yet.', 'var(--red)');
       }
-    } catch (err) {
-      // ❌ Network error
-      status.textContent = '✗ Network error. Please try again.';
-      status.style.color = 'var(--red)';
+      return;
     }
 
-    submitBtn.disabled = false;
-    submitBtn.innerHTML = original;
-
-    setTimeout(() => {
-      if (status) status.textContent = '';
-    }, 6000);
+    const btn = form.querySelector('button[type="submit"]');
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending…';
+    try {
+      const res = await fetch(CONFIG.formspree, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (res.ok) { say("✓ Message sent! I'll get back to you soon.", 'var(--green)'); form.reset(); }
+      else say('✗ Something went wrong. Please try again.', 'var(--red)');
+    } catch (err) {
+      say('✗ Network error. Please try again.', 'var(--red)');
+    }
+    btn.disabled = false;
+    btn.innerHTML = original;
   });
 }
 
-/* utility */
-function simulateDelay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-/* ────────────────────────────────────────
-   BACK TO TOP BUTTON
-──────────────────────────────────────── */
 function initBackToTop() {
   const btn = document.getElementById('backToTop');
-  if (!btn) return;
-
-  const toggle = () => {
-    btn.classList.toggle('visible', window.scrollY > 500);
-  };
-
-  window.addEventListener('scroll', toggle, { passive: true });
-
-  btn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  window.addEventListener('scroll', () => btn.classList.toggle('visible', window.scrollY > 500), { passive: true });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
